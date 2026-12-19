@@ -3,5 +3,10 @@
     "title": "Taht Bizim",
     "artist": "Suno",
     "src": "audio/1.mp3"
+  },
+  {
+    "title": "Kısa Devre",
+    "artist": "Suno",
+    "src": "audio/2.mp3"
   }
 ]
