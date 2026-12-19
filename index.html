@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Suno MP3 Oynatıcı</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f1115;
+      color: #eef1f4;
+      margin: 0;
+      padding: 24px;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    h1 { font-size: 1.4rem; margin: 0 0 12px; }
+    .now {
+      background: #171b22;
+      border: 1px solid #262c37;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    audio { width: 100%; margin-top: 10px; }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #2a313d;
+      background: #141820;
+      color: #fff;
+      margin-bottom: 12px;
+    }
+    ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    button.track {
+      width: 100%;
+      text-align: left;
+      background: #171b22;
+      color: #eef1f4;
+      border: 1px solid #262c37;
+      border-radius: 10px;
+      padding: 12px 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+    }
+    button.track.active {
+      border-color: #6ea8fe;
+      background: #1d2636;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Suno MP3 Oynatıcı</h1>
+    <div class="now">
+      <div id="nowTitle">Parça seçilmedi</div>
+      <audio id="player" controls preload="metadata"></audio>
+    </div>
+    <input id="search" type="search" placeholder="Parça ara..." />
+    <ul id="list"></ul>
+  </div>
+
+  <script>
+    const player = document.getElementById("player");
+    const nowTitle = document.getElementById("nowTitle");
+    const listEl = document.getElementById("list");
+    const searchEl = document.getElementById("search");
+
+    let tracks = [];
+    let currentIndex = -1;
+
+    function render(filter = "") {
+      const q = filter.trim().toLowerCase();
+      listEl.innerHTML = "";
+      tracks.forEach((track, idx) => {
+        if (q && !track.title.toLowerCase().includes(q)) return;
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.className = "track" + (idx === currentIndex ? " active" : "");
+        btn.innerHTML = `<span>${track.title}</span><span>${track.artist || ""}</span>`;
+        btn.onclick = () => playTrack(idx);
+        li.appendChild(btn);
+        listEl.appendChild(li);
+      });
+    }
+
+    function playTrack(idx) {
+      if (!tracks[idx]) return;
+      currentIndex = idx;
+      const t = tracks[idx];
+      player.src = t.src;
+      nowTitle.textContent = `${t.title}${t.artist ? " — " + t.artist : ""}`;
+      player.play().catch(() => {});
+      render(searchEl.value);
+    }
+
+    player.addEventListener("ended", () => {
+      if (currentIndex + 1 < tracks.length) {
+        playTrack(currentIndex + 1);
+      }
+    });
+
+    searchEl.addEventListener("input", () => render(searchEl.value));
+
+    fetch("tracks.json")
+      .then((r) => r.json())
+      .then((data) => {
+        tracks = data;
+        render();
+        if (tracks.length) playTrack(0);
+      });
+  </script>
+</body>
+</html>
