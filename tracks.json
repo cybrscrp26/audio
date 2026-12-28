@@ -3,5 +3,10 @@
     "title": "PARS",
     "artist": "Suno",
     "src": "audio/5.mp3"
+  },
+  {
+    "title": "PARS-POP",
+    "artist": "Suno",
+    "src": "audio/6.mp3"
   }
 ]
